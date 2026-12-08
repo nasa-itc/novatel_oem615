@@ -46,13 +46,14 @@ end
 ##   Invalid ground command, confirm bad lengths and codes are rejected
 ##
 NOVATEL_OEM615_TEST_LOOP_COUNT.times do |n|
-    # Bad length
+    # Bad length: cFS v7 CI_LAB drops it before it reaches the app (expect its EID 8 event),
+    # so neither the app's command counter nor its error counter changes
     cmd_cnt = tlm("NOVATEL_OEM615 NOVATEL_OEM615_HK_TLM CMD_COUNT")
     cmd_err_cnt = tlm("NOVATEL_OEM615 NOVATEL_OEM615_HK_TLM CMD_ERR_COUNT")
-    cmd("NOVATEL_OEM615 NOVATEL_OEM615_NOOP_CC with CCSDS_LENGTH #{n+2}") # Note +2 due to CCSDS already being +1
+    cmd_expect_ci_lab_len_drop("NOVATEL_OEM615 NOVATEL_OEM615_NOOP_CC with CCSDS_LENGTH #{n+2}") # Note +2 due to CCSDS already being +1
     get_gps_hk()
     check("NOVATEL_OEM615 NOVATEL_OEM615_HK_TLM CMD_COUNT == #{cmd_cnt}")
-    check("NOVATEL_OEM615 NOVATEL_OEM615_HK_TLM CMD_ERR_COUNT == #{cmd_err_cnt+1}")
+    check("NOVATEL_OEM615 NOVATEL_OEM615_HK_TLM CMD_ERR_COUNT == #{cmd_err_cnt}")
 end
 
 for n in 8..(7 + NOVATEL_OEM615_TEST_LOOP_COUNT)
